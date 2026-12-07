@@ -232,7 +232,7 @@ function recToStudent(r){
   messages:(r.ms||[]).map(x=>({title:x.t||'',body:x.b||'',date:x.d||''}))
  };
 }
-(async function(){
+async function boot(){
  var rec=null, hadHash=(location.hash||'').indexOf('=')>0;
  try{ rec=await readPayload(); }catch(e){ rec=null; }
  if(!rec){ emptyState(hadHash?'bad':''); return; }
@@ -241,7 +241,9 @@ function recToStudent(r){
  DATA={generated:r_generated(rec),count:1,students:[st]};
  ME=st.name;
  render();
-})();
+}
+window.addEventListener('hashchange', function(){ boot(); });
+boot();
 </script>
 </body>
 </html>
