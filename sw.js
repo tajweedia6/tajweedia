@@ -1,5 +1,5 @@
 /* Tajweedia Academy service worker: app shell offline, live Quran data online */
-const VERSION = 'tj-v1';
+const VERSION = 'tj-v2';
 const SHELL = [
   './', './index.html', './manifest.json', './logo.png',
   './icons/icon-192.png', './icons/icon-512.png',

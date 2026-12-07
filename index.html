@@ -148,7 +148,7 @@ body.th-eidadha{background:linear-gradient(160deg,#d9f2e4,#fffdf4) fixed;--accen
 <body>
 <header>
  <div class="logo" onclick="go('')">🌙 <span id="brand"></span></div>
- <div><span id="hav"></span> <select id="ss" onchange="setSid(this.value)"></select> <button onclick="go('students')" aria-label="My Students" title="My Students">👥</button> <button onclick="go('settings')" aria-label="Sound settings" title="Settings">⚙</button> <button id="lb" onclick="toggleLang()"></button></div>
+ <div><span id="hav"></span> <select id="ss" onchange="setSid(this.value)"></select> <button class="tj-staff-only" onclick="go('students')" aria-label="My Students" title="My Students">👥</button> <button onclick="go('settings')" aria-label="Sound settings" title="Settings">⚙</button> <button id="lb" onclick="toggleLang()"></button></div>
 </header>
 <main id="app"></main>
 <footer id="foot"></footer>
@@ -217,7 +217,7 @@ function home(){const card=(i,l,h,b)=>`<div class="card go" onclick="${h}"><div 
   <button class="pri" onclick="go('quran')">${t('start')} ✨</button></section>
  <h3>📚 ${Tr('b_learn_2ffe8')}</h3><div class="grid">${card('📖',t('quran'),"go('quran')")}${card('🌙',Tr('b_my_quran_journey_10383'),"go('journey')")}${card('🗺️',Tr('b_islamic_adventure_42b63'),"go('adventure')")}${card('🎮',t('games'),"go('games')")}</div>
  <h3>🌟 ${Tr('b_my_space_680e7')}</h3><div class="grid">${card('🌟',t('child'),"go('me')")}${card('📔',Tr('b_my_islamic_journal_11655'),"go('journal')")}${card('🎯',Tr('b_weekly_missions_b5cc8'),"go('missions')")}${card('🏅',Tr('b_my_achievement_wall_9b35b'),"go('wall')")}${card('🧒',Tr('b_my_muslim_avatar_63bf0'),"go('avatar')")}${card('🌻',t('garden'),"go('garden')")}${card('💌',Tr('b_messages_from_my_teach_a62da'),"go('inbox')",u?' 🔴 '+u:'')}</div>
- <details class="card" style="text-align:start;margin-top:18px"><summary><b>👩‍🏫 ${Tr('b_for_teachers_and_admin_75381')}</b></summary><div class="grid" style="margin-top:12px">${card('👥',Tr('b_my_students_db0b2'),"go('students')")}${card('🧑‍🏫',t('teacher'),"go('teacher')")}${card('📢',Tr('b_add_message_cb9d9'),"go('tmsg')")}${card('🌙',Tr('b_quran_journey_manageme_de010'),"go('jrm')")}${card('🎬',Tr('b_video_studio_f8e6c'),"location.href='studio.html'")}${card('🛡️',Tr('b_admin_dashboard_92f06'),"go('admin')")}${card('👪',Tr('b_parent_view_61217'),"go('parent')")}</div></details>`;
+ <details class="card tj-staff-only" style="text-align:start;margin-top:18px"><summary><b>👩‍🏫 ${Tr('b_for_teachers_and_admin_75381')}</b></summary><div class="grid" style="margin-top:12px">${card('👥',Tr('b_my_students_db0b2'),"go('students')")}${card('🧑‍🏫',t('teacher'),"go('teacher')")}${card('📢',Tr('b_add_message_cb9d9'),"go('tmsg')")}${card('🌙',Tr('b_quran_journey_manageme_de010'),"go('jrm')")}${card('🎬',Tr('b_video_studio_f8e6c'),"location.href='studio.html'")}${card('🛡️',Tr('b_admin_dashboard_92f06'),"go('admin')")}${card('👪',Tr('b_parent_view_61217'),"go('parent')")}</div></details>`;
 }
 
 /* ---------- Surah list ---------- */
@@ -1054,7 +1054,7 @@ const qBtn=n=>{const s=qSt(n);return s==='memorized'||s==='mastered'?'✅ '+stL(
 let QF='',QM=0,QSEL=new Set();
 const qFilt=n=>{const s=qSt(n);return QF===''||(QF==='none'?!s:QF==='done'?(s==='memorized'||s==='mastered'):QF==='await'?!!qp().req[n]:s===QF)};
 function qTools(){const o=(v,l)=>`<option value="${v}" ${QF===v?'selected':''}>${l}</option>`;
- return `<div style="margin:8px 0"><select onchange="QF=this.value;qList()" aria-label="${Tr('b_filter_a41fd')}">${o('',Tr('b_all_surahs_94b6c'))}${o('none',Tr('b_not_started_2d4e1'))}${o('progress',Tr('b_in_progress_90258'))}${o('revision',Tr('b_needs_revision_c7ac0'))}${o('memorized',Tr('b_memorized_c35f2'))}${o('mastered',Tr('b_mastered_a6276'))}${o('done',Tr('b_completed_a79ab'))}${o('await',Tr('b_awaiting_evaluation_fa67b'))}</select> <button class="${QM?'on':''}" onclick="qTM()">👩‍🏫 ${Tr('b_teacher_mode_c2ed4')}</button>
+ return `<div style="margin:8px 0"><select onchange="QF=this.value;qList()" aria-label="${Tr('b_filter_a41fd')}">${o('',Tr('b_all_surahs_94b6c'))}${o('none',Tr('b_not_started_2d4e1'))}${o('progress',Tr('b_in_progress_90258'))}${o('revision',Tr('b_needs_revision_c7ac0'))}${o('memorized',Tr('b_memorized_c35f2'))}${o('mastered',Tr('b_mastered_a6276'))}${o('done',Tr('b_completed_a79ab'))}${o('await',Tr('b_awaiting_evaluation_fa67b'))}</select> <button class="tj-staff-only ${QM?'on':''}" onclick="qTM()">👩‍🏫 ${Tr('b_teacher_mode_c2ed4')}</button>
  ${QM?`<div class="card" style="text-align:start;margin:8px 0"><b>${Tr('b_bulk_update_e9051')}</b> <small id="qsc">${QSEL.size} ${Tr('b_selected_68faf')}</small><br><button onclick="qAll()">${Tr('b_select_all_shown_95b8b')}</button> <button onclick="QSEL.clear();qList()">${Tr('b_clear_f12d1')}</button> <select id="qbs">${['progress','revision','memorized','mastered',''].map(x=>`<option value="${x}">${x?QST[x][0]+' '+stL(x):'⚪ '+Tr('b_not_started_2d4e1')}</option>`).join('')}</select> <button class="pri" onclick="qBulk()">✔ ${Tr('b_apply_39f5a')}</button> <button onclick="qUndo()">↩ ${Tr('b_undo_last_change_aed16')}</button></div>`:''}</div>`}
 function qTM(){if(QM){QM=0;QSEL.clear();return qDraw()}if(jrAuth()){QM=1;qDraw()}}
 function qTog(n,c){c?QSEL.add(n):QSEL.delete(n);const e=$('#qsc');if(e)e.textContent=QSEL.size+' '+Tr('b_selected_68faf')}
@@ -1494,6 +1494,41 @@ route();
   }
 })();
 
+</script>
+<script>
+/* ---------- Teacher and admin entries stay invisible until a PIN is accepted ---------- */
+(function () {
+  var st = document.createElement('style');
+  st.id = 'tjStaffOnlyCss';
+  st.textContent = 'html:not(.tj-unlocked) .tj-staff-only{display:none!important}';
+  document.head.appendChild(st);
+  function on() {
+    try {
+      if (typeof JRSES !== 'undefined' && JRSES) return true;
+      if (typeof ADS !== 'undefined' && ADS) return true;
+    } catch (e) {}
+    return false;
+  }
+  function sync() {
+    var r = document.documentElement, yes = on();
+    if (yes) r.classList.add('tj-unlocked'); else r.classList.remove('tj-unlocked');
+  }
+  window.tjStaffSync = sync;
+  if (typeof window.route === 'function') {
+    var _route = window.route;
+    window.route = function () { var x = _route.apply(this, arguments); sync(); return x; };
+  }
+  if (typeof window.jrAuth === 'function') {
+    var _jr = window.jrAuth;
+    window.jrAuth = function () { var ok = _jr.apply(this, arguments); sync(); return ok; };
+  }
+  if (typeof window.adminAuth === 'function') {
+    var _ad = window.adminAuth;
+    window.adminAuth = function () { var ok = _ad.apply(this, arguments); sync(); return ok; };
+  }
+  window.addEventListener('hashchange', sync);
+  sync();
+})();
 </script>
 </body>
 </html>
