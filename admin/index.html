@@ -216,6 +216,25 @@ async function rotateSecret(local, oldSecret){
   return secret;
 }
 
+// Sign-in marks are written by students and can only be deleted by a teacher.
+// A mark whose account no longer has a student record is dead weight: it shows
+// up nowhere in her panel and only clutters the database. This clears exactly
+// those and nothing else, and only when she asks.
+async function findOrphanMarks(){
+  const snap = await getDocs(collection(db, 'signins'));
+  const orphans = [];
+  for (const d of snap.docs){
+    const s = await getDoc(doc(db, 'students', d.id));
+    if (!s.exists()) orphans.push(d.id);
+  }
+  return orphans;
+}
+async function cleanOrphanMarks(){
+  const orphans = await findOrphanMarks();
+  for (const uid of orphans) await deleteDoc(doc(db, 'signins', uid));
+  return orphans;
+}
+
 // ---------- screens ----------
 let preview = null;
 
@@ -254,6 +273,7 @@ async function panel(){
     <div style="margin-top:14px">
       <button class="pri" id="go">ارفع البيانات واعمل الحسابات</button>
       <button id="reload">اقرأي من المتصفح تاني</button>
+      <button id="cl">امسحي علامات الدخول القديمة</button>
     </div>
     ${say('مفيش حاجة بتترفع غير لما تدوسي الزر. بيانات الجهاز مش بتتغير.', 'muted')}
     <div id="prog" class="muted"></div>
@@ -266,6 +286,18 @@ async function panel(){
   </div>
   <div id="codes"></div>`;
   document.getElementById('reload').onclick = panel;
+  document.getElementById('cl').onclick = async () => {
+    const btn = document.getElementById('cl'), prog = document.getElementById('prog');
+    btn.disabled = true; prog.textContent = 'بشوف العلامات...';
+    try {
+      const orphans = await findOrphanMarks();
+      if (!orphans.length){ prog.textContent = 'مفيش علامات قديمة.'; btn.disabled = false; return; }
+      if (typeof confirm === 'function' && !confirm('هتمسح ' + orphans.length + ' علامة دخول لحسابات ملهاش سجل. علامات الطلاب الحاليين مش هتتأثر. تمام؟')){ btn.disabled = false; prog.textContent = ''; return; }
+      const gone = await cleanOrphanMarks();
+      prog.textContent = 'اتمسحت ' + gone.length + ' علامة.';
+    } catch (e){ prog.textContent = why(e); }
+    btn.disabled = false;
+  };
   document.getElementById('go').onclick = () => doImport(rows);
   document.getElementById('cp').onclick = () => { try { navigator.clipboard.writeText(link); } catch (e) {} };
 }
