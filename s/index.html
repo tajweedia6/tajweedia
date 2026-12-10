@@ -253,7 +253,7 @@ window.__tjLang = function(){ return LANG; };
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
+import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
@@ -427,15 +427,16 @@ window.__tjSignOut = () => { try { sessionStorage.removeItem(WHO); } catch (e) {
 if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'PASTE_HERE'){
   showNote('notready');
 } else {
-  const app = initializeApp(FIREBASE_CONFIG);
-  auth = getAuth(app);
+  // Its own app instance, with a session that lives only in this tab. A student
+  // signing in here can never touch the teacher's session in her console, and a
+  // shared family phone keeps nothing once the tab is closed.
+  const app = initializeApp(FIREBASE_CONFIG, 'student');
+  auth = initializeAuth(app, { persistence: inMemoryPersistence });
   db = getFirestore(app);
   onAuthStateChanged(auth, u => {
+    if (!u) { if (stopDoc) stopDoc(); showForm(''); return; }
     const unlocked = (() => { try { return sessionStorage.getItem(WHO); } catch (e) { return null; } })();
-    if (u && unlocked === u.uid) { watch(u.uid); return; }
-    if (u) { signOut(auth); return; }          // a remembered session still needs name + code
-    if (stopDoc) stopDoc();
-    showForm('');
+    if (unlocked === u.uid) watch(u.uid);
   });
 }
 </script>

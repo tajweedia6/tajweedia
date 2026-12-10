@@ -454,6 +454,61 @@ async function rotate(sid){
   return { name: name || local, secret };
 }
 
+// ---------- who is signed in ----------
+// A failed read is not a failed sign-in. Only a document that says "not a
+// teacher" takes the console away, and nothing in this page ever signs her out
+// except her own خروج button.
+let seq = 0, wasIn = false;
+
+async function probeTeacher(u){
+  try {
+    const t = await getDoc(doc(db, 'teachers', u.uid));
+    return t.exists() ? 'teacher' : 'not';
+  } catch (e){
+    const c = (e && e.code) || '';
+    return (c === 'permission-denied' || c === 'not-found') ? 'not' : 'retry';
+  }
+}
+
+async function enter(u){
+  const mine = ++seq;
+  uid = u.uid;
+  const verdict = await probeTeacher(u);
+  if (mine !== seq) return;                  // a newer answer is already coming
+  if (verdict === 'not'){ isTeacher = false; return notTeacherCard(); }
+  if (verdict === 'retry'){ isTeacher = false; return retryCard(); }
+  isTeacher = true; wasIn = true;
+  outBtn.style.display = '';
+  try { await panel(); } catch (e){ retryCard(); }
+}
+
+// A null state can land a heartbeat after a good sign-in: another tab on this
+// origin closing the session, or a slow read of the saved one. Ask again before
+// taking her out of her own console.
+async function leave(){
+  const mine = ++seq;
+  if (wasIn){
+    await new Promise(r => setTimeout(r, 700));
+    if (mine !== seq || auth.currentUser) return;
+  }
+  isTeacher = false; uid = null; outBtn.style.display = 'none';
+  const msg = wasIn ? 'الجلسة قفلت. سجلي دخول تاني.' : '';
+  wasIn = false;
+  signInCard(msg);
+}
+
+function retryCard(){
+  app.innerHTML = `
+  <div class="card">
+    <h1>مش قادر أوصل للسحابة</h1>
+    <p>النت أو السيرفر مش راضي يرد دلوقتي، وانتي لسه مسجلة دخول. مفيش حاجة اتغيرت ومفيش حاجة اتمسحت.</p>
+    <button class="pri" id="again">حاولي تاني</button>
+  </div>`;
+  document.getElementById('again').onclick = () => {
+    if (auth.currentUser) enter(auth.currentUser); else leave();
+  };
+}
+
 // ---------- boot ----------
 if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'PASTE_HERE'){
   app.innerHTML = `<div class="card">${say('الصفحة لسه مش مربوطة بمشروع Firebase. محتاجة الإعدادات الأول.')}</div>`;
@@ -461,19 +516,8 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId 
   const fbApp = initializeApp(FIREBASE_CONFIG);
   auth = getAuth(fbApp);
   db = getFirestore(fbApp);
-  outBtn.onclick = () => signOut(auth);
-  onAuthStateChanged(auth, async u => {
-    uid = u ? u.uid : null;
-    if (!u){ isTeacher = false; outBtn.style.display = 'none'; return signInCard(''); }
-    try {
-      await getDocs(collection(db, 'students'));
-      isTeacher = true;
-      panel();
-    } catch (e){
-      isTeacher = false;
-      notTeacherCard();
-    }
-  });
+  outBtn.onclick = () => { wasIn = false; signOut(auth); };
+  onAuthStateChanged(auth, u => { if (u) enter(u); else leave(); });
 }
 </script>
 </body>
