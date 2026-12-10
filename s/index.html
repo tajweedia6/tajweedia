@@ -297,6 +297,28 @@ function slug(name){
 }
 const cleanSecret = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 
+// Which screen is showing, so the language button can redraw it. The record view
+// is the demo page's own renderer and redraws itself; the sign-in card and the
+// plain notes are ours.
+let CUR = 'form', LASTERR = '', LASTKEY = 'norec';
+function syncChrome(){
+  const ar = lang() === 'ar';
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  const lb = document.getElementById('lb');
+  if (lb) lb.textContent = ar ? 'English' : 'العربية';
+}
+function redraw(){
+  if (CUR === 'record') return;                 // render() already did it
+  if (CUR === 'note') return showNote(LASTKEY);
+  return showForm(LASTERR);
+}
+const _toggleLang = window.toggleLang;
+window.toggleLang = function(){
+  if (typeof _toggleLang === 'function') _toggleLang();
+  syncChrome(); redraw();
+};
+
 // forgiving on purpose: case, spaces and Arabic letter variants should not
 // stop a child who knows their own name and secret
 const nmz = v => String(v || '').toLowerCase()
@@ -307,6 +329,8 @@ const nmz = v => String(v || '').toLowerCase()
   .replace(/\s+/g, ' ').trim();
 
 function showForm(err){
+  CUR = 'form'; LASTERR = err || '';
+  syncChrome();
   const app = document.getElementById('app');
   document.getElementById('foot').textContent = '';
   const lo = document.getElementById('lo'); if (lo) lo.style.display = 'none';
@@ -330,6 +354,8 @@ function showForm(err){
 }
 
 function showNote(key){
+  CUR = 'note'; LASTKEY = key;
+  syncChrome();
   document.getElementById('app').innerHTML =
     `<div class="card" style="text-align:center;margin-top:34px">
        <img src="../logo.png" alt="" style="height:64px">
@@ -387,6 +413,7 @@ function watch(uid){
   if (stopDoc) stopDoc();
   stopDoc = onSnapshot(doc(db, 'students', uid), snap => {
     if (!snap.exists()) return showNote('norec');
+    CUR = 'record';
     window.__tjSet(toStudent(snap.data()));
     const lo = document.getElementById('lo');
     if (lo){ lo.style.display = ''; lo.textContent = t('out'); }
