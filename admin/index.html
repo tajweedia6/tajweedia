@@ -60,7 +60,13 @@ function saveMap(m){ localStorage.setItem(MAP_KEY, JSON.stringify(m)); }
 
 const say = (h, cls) => `<div class="${cls || 'err'}">${h}</div>`;
 
+let cardMsg = null;                       // what the sign-in card is showing, if anything
 function signInCard(msg){
+  msg = msg || '';
+  // The card is already up with the same words: leave it alone, so nothing
+  // redraws it under her fingers and wipes what she has typed.
+  if (cardMsg === msg && document.getElementById('em')) return;
+  cardMsg = msg;
   app.innerHTML = `
   <div class="card">
     <h1>أهلاً يا أستاذة 🌿</h1>
@@ -90,6 +96,7 @@ function signInCard(msg){
 }
 
 function notTeacherCard(){
+  cardMsg = null;
   app.innerHTML = `
   <div class="card">
     <h1>حسابك جاهز، فاضل خطوة واحدة</h1>
@@ -239,6 +246,7 @@ async function cleanOrphanMarks(){
 let preview = null;
 
 async function panel(){
+  cardMsg = null;
   const local = readLocal();
   const m = map();
   let signed = {};
@@ -498,6 +506,7 @@ async function leave(){
 }
 
 function retryCard(){
+  cardMsg = null;
   app.innerHTML = `
   <div class="card">
     <h1>مش قادر أوصل للسحابة</h1>
