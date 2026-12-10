@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tajweedia · لوحة المعلمة</title>
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#d3f5e4;--lav:#e4dcff;--cream:#fff8ea;--ink:#2d3a5a;--accent:#6b7cff;--ok:#2fb67c;--bad:#c0392b;--gold:#e3b341;--green:#154628}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Nunito,sans-serif;color:var(--ink);background:var(--cream)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #6b7cff22}
+header img{height:30px}
+header b{color:var(--green)}
+header .sp{flex:1}
+main{max-width:760px;margin:auto;padding:16px 16px 60px}
+.card{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #6b7cff14}
+h1{font-size:1.25rem;margin:.2em 0}
+h2{font-size:1.05rem;margin:0 0 10px}
+p{line-height:1.7}
+label{display:block;font-weight:800;font-size:.9rem;margin:10px 0 4px}
+input{font:inherit;font-weight:700;padding:11px 14px;border-radius:14px;border:2px solid var(--lav);width:100%;background:#fff}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 20px;background:var(--lav);color:var(--ink);cursor:pointer;margin:4px 4px 4px 0}
+button.pri{background:var(--accent);color:#fff}
+button.ok{background:var(--ok);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.muted{opacity:.7;font-size:.88rem}
+.err{color:var(--bad);font-weight:800;min-height:1.3em;font-size:.9rem}
+.okmsg{color:var(--ok);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 6px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
+th{font-size:.8rem;opacity:.7}
+code{background:var(--mint);padding:2px 7px;border-radius:8px;font-family:ui-monospace,monospace;font-size:.95rem;letter-spacing:.06em}
+.pill{display:inline-block;background:var(--mint);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:800}
+.pill.wait{background:#fff0b3}
+.pill.done{background:var(--mint)}
+.wrap{overflow-x:auto}
+.big{font-size:1.4rem;font-weight:800;letter-spacing:.12em;color:var(--green)}
+</style>
+</head>
+<body>
+<header><img src="../logo.png" alt=""><b>Tajweedia · لوحة المعلمة</b><span class="sp"></span><button id="out" style="display:none">خروج</button></header>
+<main id="app"></main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+         onAuthStateChanged, updatePassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs }
+  from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { FIREBASE_CONFIG, STUDENT_DOMAIN } from '../firebase-config.js';
+
+const app = document.getElementById('app');
+const outBtn = document.getElementById('out');
+let auth, db, hiddenAuth = null, uid = null, isTeacher = false;
+const MAP_KEY = 'tj_cloud_map';
+const map = () => jl(MAP_KEY, {});
+function saveMap(m){ localStorage.setItem(MAP_KEY, JSON.stringify(m)); }
+
+const say = (h, cls) => `<div class="${cls || 'err'}">${h}</div>`;
+
+function signInCard(msg){
+  app.innerHTML = `
+  <div class="card">
+    <h1>أهلاً يا أستاذة 🌿</h1>
+    <p class="muted">دي لوحة إدارة الطلاب. الدخول بحساب المعلمة بس.</p>
+    <label>الإيميل</label><input id="em" type="email" autocomplete="username" dir="ltr">
+    <label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+    ${msg ? say(msg) : ''}
+    <div style="margin-top:14px">
+      <button class="pri" id="in">دخول</button>
+      <button id="mk">أول مرة؟ اعمل حساب المعلمة</button>
+    </div>
+    <p class="muted" style="margin-top:14px">الحساب ده بتاعك انتي بس. متديهوش لحد.</p>
+  </div>`;
+  document.getElementById('in').onclick = async () => {
+    const em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
+    if (!em || !pw) return signInCard('اكتبي الإيميل وكلمة السر.');
+    try { await signInWithEmailAndPassword(auth, em, pw); }
+    catch (e) { signInCard('الإيميل أو كلمة السر مش صح.'); }
+  };
+  document.getElementById('mk').onclick = async () => {
+    const em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
+    if (!em || !pw) return signInCard('اكتبي الإيميل وكلمة السر اللي عايزة تستخدميها.');
+    if (pw.length < 6) return signInCard('كلمة السر لازم ٦ حروف أو أكتر.');
+    try { await createUserWithEmailAndPassword(auth, em, pw); }
+    catch (e) { signInCard(e.code === 'auth/email-already-in-use' ? 'الإيميل ده متسجل قبل كده. اضغطي دخول.' : ('مش عارف أعمل الحساب: ' + e.code)); }
+  };
+}
+
+function notTeacherCard(){
+  app.innerHTML = `
+  <div class="card">
+    <h1>حسابك جاهز، فاضل خطوة واحدة</h1>
+    <p>الحساب اتعمل، بس لسه مش مفعّل كمعلمة. الرقم اللي تحت ده هو مفتاح التفعيل:</p>
+    <p class="big" dir="ltr">${uid}</p>
+    <button id="cp">انسخي الرقم</button>
+    <p class="muted" style="margin-top:14px">روحي لـ Firebase console:</p>
+    <p class="muted">Firestore Database ← Data ← Start collection ← اسم المجموعة <code dir="ltr">teachers</code> ←
+    Document ID: الصقي الرقم اللي فوق ← Add field: الاسم <code dir="ltr">role</code> والقيمة <code dir="ltr">teacher</code> ← Save.</p>
+    <p class="muted">وبعدين اعملي تحديث للصفحة دي (Refresh) وهتدخلي.</p>
+  </div>`;
+  document.getElementById('cp').onclick = () => { navigator.clipboard.writeText(uid); };
+}
+
+function jl(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function readLocal(){
+  const roster = jl('tj_students', []) || [];
+  const anns = jl('tj_ann', []) || [];
+  const out = [];
+  for (const s of roster){
+    const sid = s && s.id; if (!sid) continue;
+    const name = String(s.name || '').trim(); if (!name) continue;
+    const raw = {};
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.indexOf('tj_' + sid + '_') === 0) raw[k] = localStorage.getItem(k);
+    }
+    out.push({ sid, name, avatar: s.avatar || '🧒', info: s, raw,
+               prog: jl('tj_' + sid + '_prog', {}) || {},
+               qp: jl('tj_' + sid + '_qp', {}) || {},
+               av: jl('tj_' + sid + '_avatar', {}) || {} });
+  }
+  return { roster, anns, students: out };
+}
+
+function buildRecord(s, anns){
+  const prog = s.prog || {}, qp = s.qp || {}, st = qp.st || {};
+  const done = [...new Set((prog.done || []).map(Number).filter(n => Number.isInteger(n)))].sort((a, b) => a - b);
+  const mem = prog.mem || {};
+  let verses = 0;
+  for (const k in mem) if (Array.isArray(mem[k])) verses += mem[k].length;
+  const bucket = want => [...new Set(Object.keys(st).filter(n => st[n] === want && /^\d+$/.test(n)).map(Number))].sort((a, b) => a - b);
+  const memorized = bucket('memorized').concat(bucket('mastered')).filter((v, i, a) => a.indexOf(v) === i).filter(n => !done.includes(n));
+  const learning = bucket('learning').concat(bucket('progress')).filter((v, i, a) => a.indexOf(v) === i)
+    .filter(n => !done.includes(n) && !memorized.includes(n));
+  const revision = bucket('revision').filter(n => !done.includes(n) && !memorized.includes(n) && !learning.includes(n));
+  const badges = (prog.badges || []).map(String).slice(0, 24);
+  const nname = s.name.toLowerCase();
+  const messages = (anns || []).filter(a => {
+    const to = String((a && a.to) || 'all').toLowerCase();
+    return to === 'all' || to === '*' || to === nname;
+  }).map(a => ({ title: a.title || '', body: a.body || '', date: a.date || '' }));
+  // only what the student page renders; her private data never enters this object
+  return {
+    name: s.name, avatar: s.avatar || '🧒', av: s.av || {},
+    done: done.length, verses, stars: Number(prog.stars || 0), points: Number(prog.pts || 0),
+    completed: done, memorized, learning, revision, badges, messages
+  };
+}
+
+// Her private note plus that student's own secret, so she can hand it over again
+// or rotate it without a spreadsheet of every child's credential. One student at
+// a time, never a bulk export.
+function teacherOnly(s, secret, local){
+  return { notes: String((s.info && s.info.notes) || ''), secret: secret || '', local: local || slug(s.name) };
+}
+
+// ---------- accounts on a hidden second instance ----------
+function hidden(){
+  if (!hiddenAuth){
+    const a = initializeApp(FIREBASE_CONFIG, 'creator');
+    hiddenAuth = getAuth(a);
+  }
+  return hiddenAuth;
+}
+// The typed name is the account address, so both pages derive it the same way.
+function slug(name){
+  return String(name || '').toLowerCase()
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+}
+
+// A per-student secret she hands over once: 10 characters from an alphabet with
+// no look-alike letters, about 50 bits. It is not the account identifier and it
+// is not a second password; it is the only secret.
+const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function makeSecret(){
+  const a = new Uint32Array(10);
+  crypto.getRandomValues(a);
+  let out = '';
+  for (let i = 0; i < 10; i++){
+    out += ALPHABET[a[i] % ALPHABET.length];
+    if (i === 4) out += '-';
+  }
+  return out;                       // XXXXX-XXXXX
+}
+const cleanSecret = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+
+async function createAccount(name){
+  const local = slug(name);
+  if (!local) throw new Error('no-name');
+  const secret = makeSecret();
+  const a = hidden();
+  try {
+    const cred = await createUserWithEmailAndPassword(a, local + '@' + STUDENT_DOMAIN, cleanSecret(secret));
+    const newUid = cred.user.uid;
+    await signOut(a);
+    return { secret, uid: newUid, local };
+  } catch (e){
+    try { await signOut(a); } catch (x) {}
+    throw e;                        // auth/email-already-in-use means the name is taken
+  }
+}
+
+// Rotate a secret. Works on the free plan because the teacher holds the current
+// one; nothing is reset blind.
+async function rotateSecret(local, oldSecret){
+  const secret = makeSecret();
+  const a = hidden();
+  await signInWithEmailAndPassword(a, local + '@' + STUDENT_DOMAIN, cleanSecret(oldSecret));
+  await updatePassword(a.currentUser, cleanSecret(secret));
+  await signOut(a);
+  return secret;
+}
+
+// ---------- screens ----------
+let preview = null;
+
+async function panel(){
+  const local = readLocal();
+  const m = map();
+  let signed = {};
+  try {
+    const snaps = await getDocs(collection(db, 'signins'));
+    snaps.forEach(d => {
+      const v = d.data() || {};
+      signed[d.id] = v.at && v.at.toDate ? v.at.toDate().toLocaleDateString('ar-EG') : '✓';
+    });
+  } catch (e) {}
+  const rows = local.students.map(s => {
+    const rec = buildRecord(s, local.anns);
+    const linked = m[s.sid];
+    return { s, rec, linked, seen: linked ? signed[linked.uid] : null };
+  });
+  preview = rows;
+  const link = new URL('../s/', location.href).href;
+  const seenCount = rows.filter(r => r.seen).length;
+  outBtn.style.display = '';
+  app.innerHTML = `
+  <div class="card">
+    <h1>الطلاب في المتصفح ده</h1>
+    <p class="muted">${rows.length} طالب. دي البيانات اللي في الجهاز ده بس، ومفيش حاجة اترفعت لسه.</p>
+    <div class="wrap"><table>
+      <tr><th>الاسم</th><th>سور</th><th>آيات</th><th>نجوم</th><th>نقاط</th><th>رسائل</th><th>الحساب</th><th>سجل دخول</th></tr>
+      ${rows.map(r => `<tr><td>${r.rec.name}</td><td>${r.rec.done}</td><td>${r.rec.verses}</td>
+        <td>${r.rec.stars}</td><td>${r.rec.points}</td><td>${r.rec.messages.length}</td>
+        <td>${r.linked ? '<span class="pill done">متعمل</span>' : '<span class="pill wait">لسه</span>'}</td>
+        <td>${r.seen ? '<span class="pill done">✓ ' + r.seen + '</span>' : '<span class="pill wait">—</span>'}</td></tr>`).join('')}
+    </table></div>
+    <p class="muted">${seenCount} من ${rows.length} سجلوا دخول.</p>
+    <div style="margin-top:14px">
+      <button class="pri" id="go">ارفع البيانات واعمل الحسابات</button>
+      <button id="reload">اقرأي من المتصفح تاني</button>
+    </div>
+    ${say('مفيش حاجة بتترفع غير لما تدوسي الزر. بيانات الجهاز مش بتتغير.', 'muted')}
+    <div id="prog" class="muted"></div>
+  </div>
+  <div class="card">
+    <h2>لينك الطلاب</h2>
+    <p class="muted">ده اللينك الواحد اللي تبعته لكل الطلاب. الطالب بيكتب اسمه زي ما هو عندك، والسر اللي انتي ادتهوله.</p>
+    <p dir="ltr" style="word-break:break-all"><code>${link}</code></p>
+    <button id="cp">انسخي اللينك</button>
+  </div>
+  <div id="codes"></div>`;
+  document.getElementById('reload').onclick = panel;
+  document.getElementById('go').onclick = () => doImport(rows);
+  document.getElementById('cp').onclick = () => { try { navigator.clipboard.writeText(link); } catch (e) {} };
+}
+
+async function doImport(rows){
+  const btn = document.getElementById('go'); btn.disabled = true;
+  const log = document.getElementById('prog');
+  const m = map();
+  const results = [];
+  for (const r of rows){
+    try {
+      log.textContent = 'بشتغل على ' + r.rec.name + ' …';
+      let entry = m[r.s.sid];
+      let secret = null, local = null;
+      if (!entry){
+        const made = await createAccount(r.rec.name);
+        secret = made.secret; local = made.local;
+        entry = { uid: made.uid };
+        m[r.s.sid] = entry; saveMap(m);
+      }
+      const rec = Object.assign({}, r.rec, { updated: new Date().toISOString().slice(0, 10) });
+      await setDoc(doc(db, 'students', entry.uid), rec);
+      await setDoc(doc(db, 'students', entry.uid, 'notes', 'teacher'),
+        teacherOnly(r.s, secret, local || slug(rec.name)));
+      results.push({ sid: r.s.sid, name: rec.name, secret, local: local || slug(rec.name),
+                     uid: entry.uid, rec });
+    } catch (e){
+      results.push({ sid: r.s.sid, name: r.rec.name, error: (e && e.code) || String(e) });
+    }
+  }
+  // read back and compare what the student page will show
+  log.textContent = 'بتأكد من اللي اتكتب …';
+  for (const res of results){
+    if (res.error) continue;
+    try {
+      const snap = await getDoc(doc(db, 'students', res.uid));
+      const d = snap.data() || {};
+      const same = d.name === res.rec.name && Number(d.done) === res.rec.done &&
+                   Number(d.verses) === res.rec.verses && Number(d.stars) === res.rec.stars;
+      res.verified = same;
+      if (!same) res.error = 'اللي اتكتب مش مطابق';
+    } catch (e){ res.error = 'مش قادر أقرأ: ' + (e && e.code); }
+  }
+  const okCount = results.filter(r => r.verified).length;
+  log.innerHTML = `<span class="${okCount === results.length ? 'okmsg' : 'err'}">اتأكد ${okCount} من ${results.length} سجل.</span>`;
+  showSecrets(results);
+  btn.disabled = false;
+  return results;
+}
+
+// Used when the name itself has to change: a new account on the new name, the
+// record copied across, the old account left with nothing to reach.
+async function reissue(sid){
+  const m = map();
+  const entry = m[sid];
+  if (!entry) throw new Error('no-account');
+  const local = readLocal();
+  const row = local.students.find(x => x.sid === sid);
+  if (!row) throw new Error('not-in-browser');
+  const oldSnap = await getDoc(doc(db, 'students', entry.uid));
+  if (!oldSnap.exists()) throw new Error('no-record');
+  const made = await createAccount(row.name);
+  const data = Object.assign({}, oldSnap.data(), { name: row.name, updated: new Date().toISOString().slice(0, 10) });
+  await setDoc(doc(db, 'students', made.uid), data);
+  await setDoc(doc(db, 'students', made.uid, 'notes', 'teacher'),
+    teacherOnly(row, made.secret, made.local));
+  await deleteDoc(doc(db, 'students', entry.uid, 'notes', 'teacher'));
+  await deleteDoc(doc(db, 'students', entry.uid));
+  try { await deleteDoc(doc(db, 'signins', entry.uid)); } catch (e) {}
+  m[sid] = { uid: made.uid };
+  saveMap(m);
+  return { name: data.name, secret: made.secret, local: made.local, uid: made.uid, oldUid: entry.uid };
+}
+
+function showSecrets(results){
+  const box = document.getElementById('codes');
+  const m = map();
+  const names = {};
+  (preview || []).forEach(r => { names[r.s.sid] = r.rec.name; });
+  const rows = results.map(r => r.error
+    ? `<tr><td>${r.name}</td><td colspan="2" class="err">${r.error}</td></tr>`
+    : `<tr><td>${r.name}<div class="muted">${r.local}@…</div></td>
+        <td>${r.secret
+            ? `<code class="sec" style="filter:blur(5px)">${r.secret}</code>
+               <button class="sm rev">إظهار</button>
+               <button class="sm cp" data-sec="${r.secret}">نسخ</button>`
+            : '<span class="muted">متعمل قبل كده</span>'}</td>
+        <td>${r.verified ? '<span class="pill done">تم</span>' : '<span class="pill wait">راجعي</span>'}</td></tr>`).join('');
+  box.innerHTML = `
+  <div class="card">
+    <h2>الأسرار — طالب واحد في المرة</h2>
+    <p class="muted">كل طالب ليه سر خاص بيه، بيتكتب مرة واحدة على تليفونه. مفيش ملف فيه أسرار كل الطلاب، ومفيش قايمة تتطبع. اضغطي "إظهار" للطالب اللي هتبعتي له بس.</p>
+    <div class="wrap"><table><tr><th>الطالب</th><th>السر</th><th>الحالة</th></tr>${rows}</table></div>
+    <p class="muted">السر محفوظ في ملف الطالب على السحابة، ومحدش بيشوفه غيرك: الطالب نفسه مش بيشوفه. تقدري ترجعي تبعتي نفس السر في أي وقت، أو تغيّريه لطالب واحد بس من تحت.</p>
+  </div>
+  <div class="card">
+    <h2>لو طالب نسي السر</h2>
+    <p class="muted">بصي عليه من القايمة اللي فوق وابعتهوله تاني. ولو حسّيتي إن حد عرفه، غيّريه بزرار واحد.</p>
+    <div class="wrap"><table><tr><th>الطالب</th><th>الإجراءات</th></tr>
+      ${Object.keys(m).map(sid => `<tr><td>${names[sid] || sid}</td>
+        <td><button class="sm rot" data-sid="${sid}">سر جديد</button>
+            <button class="sm re" data-sid="${sid}">تغيير الاسم</button></td></tr>`).join('')}
+    </table></div>
+    <div id="relog" class="muted"></div>
+  </div>`;
+  box.querySelectorAll('button.rev').forEach(b => b.onclick = () => {
+    b.parentElement.querySelector('code.sec').style.filter = 'none';
+    b.style.display = 'none';
+  });
+  box.querySelectorAll('button.cp').forEach(b => b.onclick = () => {
+    try { navigator.clipboard.writeText(b.getAttribute('data-sec')); b.textContent = 'اتنسخ ✓'; } catch (e) {}
+  });
+  box.querySelectorAll('button.rot').forEach(b => b.onclick = async () => {
+    const sid = b.getAttribute('data-sid'); const log = document.getElementById('relog');
+    b.disabled = true;
+    try {
+      const out = await rotate(sid);
+      log.innerHTML = `<div class="okmsg">${out.name}: السر الجديد <code>${out.secret}</code> — ابعتهوله وخلاص.</div>`;
+    } catch (e){ log.innerHTML = `<div class="err">${why(e)}</div>`; b.disabled = false; }
+  });
+  box.querySelectorAll('button.re').forEach(b => b.onclick = async () => {
+    const sid = b.getAttribute('data-sid'); const log = document.getElementById('relog');
+    if (typeof confirm === 'function' && !confirm('هيتعمل حساب جديد بالاسم الحالي، والسجل هيتنقل عليه، والحساب القديم هيتقفل. تمام؟')) return;
+    b.disabled = true;
+    try {
+      const out = await reissue(sid);
+      log.innerHTML = `<div class="okmsg">${out.name}: السر الجديد <code>${out.secret}</code>. الحساب القديم بقى من غير بيانات.</div>`;
+    } catch (e){ log.innerHTML = `<div class="err">${why(e)}</div>`; b.disabled = false; }
+  });
+}
+
+function why(e){
+  const msg = (e && e.message) || '';
+  return { 'no-account': 'الطالب ده لسه معملوش حساب.', 'not-in-browser': 'الطالب مش موجود في بيانات المتصفح.',
+           'no-record': 'مفيش سجل على السحابة للطالب ده.', 'no-name': 'اسم الطالب مش صالح.',
+           'auth/email-already-in-use': 'فيه حساب بنفس الاسم ده بالفعل.',
+           'auth/wrong-password': 'السر المحفوظ مش مطابق، فمش قادر أعمله سر جديد. اعمليله حساب جديد بالاسم.' }[msg]
+    || ('حصل خطأ: ' + ((e && e.code) || msg || e));
+}
+
+// A fresh secret for an existing student: sign in with the one she holds.
+async function rotate(sid){
+  const m = map(); const entry = m[sid];
+  if (!entry) throw new Error('no-account');
+  const note = await getDoc(doc(db, 'students', entry.uid, 'notes', 'teacher'));
+  if (!note.exists()) throw new Error('no-record');
+  const nd = note.data() || {};
+  if (!nd.secret) throw new Error('no-record');
+  const row = (preview || []).find(x => x.s.sid === sid) || {};
+  const name = (row.rec && row.rec.name) || nd.local || '';
+  const local = nd.local || slug(name);
+  const secret = await rotateSecret(local, nd.secret);
+  await setDoc(doc(db, 'students', entry.uid, 'notes', 'teacher'), { secret: secret }, { merge: true });
+  return { name: name || local, secret };
+}
+
+// ---------- boot ----------
+if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'PASTE_HERE'){
+  app.innerHTML = `<div class="card">${say('الصفحة لسه مش مربوطة بمشروع Firebase. محتاجة الإعدادات الأول.')}</div>`;
+} else {
+  const fbApp = initializeApp(FIREBASE_CONFIG);
+  auth = getAuth(fbApp);
+  db = getFirestore(fbApp);
+  outBtn.onclick = () => signOut(auth);
+  onAuthStateChanged(auth, async u => {
+    uid = u ? u.uid : null;
+    if (!u){ isTeacher = false; outBtn.style.display = 'none'; return signInCard(''); }
+    try {
+      await getDocs(collection(db, 'students'));
+      isTeacher = true;
+      panel();
+    } catch (e){
+      isTeacher = false;
+      notTeacherCard();
+    }
+  });
+}
+</script>
+</body>
+</html>

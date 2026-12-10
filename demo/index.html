@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#104020">
+<meta name="robots" content="noindex">
+<title>Tajweedia Academy - My Progress</title>
+<link rel="icon" href="../../icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#d3f5e4;--lav:#e4dcff;--cream:#fff8ea;--ink:#2d3a5a;--accent:#6b7cff;--ok:#2fb67c;--gold:#e3b341;--green:#154628}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,Cairo,sans-serif;color:var(--ink);background:var(--cream);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 6l8 22 22-8-8 22 22 8-22 8 8 22-22-8-8 22-8-22-22 8 8-22-22-8 22-8-8-22 22 8z' fill='none' stroke='%23d9d2f5' stroke-width='1.2' opacity='.5'/%3E%3C/svg%3E")}
+[dir=rtl] body{font-family:Cairo,Nunito,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #6b7cff22}
+header img{height:30px;width:auto}
+header b{font-size:1.05rem;color:var(--green)}
+header .sp{flex:1}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;background:var(--lav);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);color:#fff}
+main{max-width:640px;margin:auto;padding:16px 16px 40px}
+.card{background:#fff;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #6b7cff14}
+.hero{background:linear-gradient(135deg,#cfe8ff,#e4dcff);border-radius:28px;padding:22px;text-align:center}
+.hero .av{display:flex;justify-content:center;line-height:0}
+.hero .av svg{max-width:100%;height:auto}
+.hero h1{margin:.2em 0 .1em;font-size:1.5rem}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.stat{background:#ffffffcc;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.92rem}
+h2{font-size:1.05rem;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--mint);border-radius:999px;padding:5px 11px;font-size:.85rem;font-weight:700}
+.chip.rev{background:#ffe1e1}.chip.learn{background:#fff0b3}.chip.done{background:#d9f0ff}
+.muted{opacity:.65;font-size:.85rem}
+.msg{border-inline-start:4px solid var(--gold);padding-inline-start:10px;margin:10px 0}
+.msg b{display:block}
+.garden{font-size:26px;line-height:1.5;letter-spacing:2px;word-break:break-word}
+#gate{max-width:420px;margin:40px auto;text-align:center}
+#gate img{height:70px}
+#gate input{font:inherit;font-weight:700;padding:12px 16px;border-radius:999px;border:2px solid var(--lav);width:100%;margin:14px 0 8px;text-align:center}
+#err{color:#c0392b;font-weight:700;min-height:1.2em;font-size:.9rem}
+footer{text-align:center;padding:18px;font-size:.8rem;opacity:.6}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../logo.png" alt="Tajweedia Academy">
+  <b>Tajweedia Academy</b>
+  <span class="sp"></span>
+  <button id="lb" onclick="toggleLang()"></button>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<script type="application/json" id="tjblob">__BLOB__</script>
+<script>
+const SURAHS=[[1,"سُورَةُ ٱلْفَاتِحَةِ","Al-Faatiha",7],[2,"سُورَةُ البَقَرَةِ","Al-Baqara",286],[3,"سُورَةُ آلِ عِمۡرَانَ","Aal-i-Imraan",200],[4,"سُورَةُ النِّسَاءِ","An-Nisaa",176],[5,"سُورَةُ المَائـِدَةِ","Al-Maaida",120],[6,"سُورَةُ الأَنۡعَامِ","Al-An'aam",165],[7,"سُورَةُ الأَعۡرَافِ","Al-A'raaf",206],[8,"سُورَةُ الأَنفَالِ","Al-Anfaal",75],[9,"سُورَةُ التَّوۡبَةِ","At-Tawba",129],[10,"سُورَةُ يُونُسَ","Yunus",109],[11,"سُورَةُ هُودٍ","Hud",123],[12,"سُورَةُ يُوسُفَ","Yusuf",111],[13,"سُورَةُ الرَّعۡدِ","Ar-Ra'd",43],[14,"سُورَةُ إِبۡرَاهِيمَ","Ibrahim",52],[15,"سُورَةُ الحِجۡرِ","Al-Hijr",99],[16,"سُورَةُ النَّحۡلِ","An-Nahl",128],[17,"سُورَةُ الإِسۡرَاءِ","Al-Israa",111],[18,"سُورَةُ الكَهۡفِ","Al-Kahf",110],[19,"سُورَةُ مَرۡيَمَ","Maryam",98],[20,"سُورَةُ طه","Taa-Haa",135],[21,"سُورَةُ الأَنبِيَاءِ","Al-Anbiyaa",112],[22,"سُورَةُ الحَجِّ","Al-Hajj",78],[23,"سُورَةُ المُؤۡمِنُونَ","Al-Muminoon",118],[24,"سُورَةُ النُّورِ","An-Noor",64],[25,"سُورَةُ الفُرۡقَانِ","Al-Furqaan",77],[26,"سُورَةُ الشُّعَرَاءِ","Ash-Shu'araa",227],[27,"سُورَةُ النَّمۡلِ","An-Naml",93],[28,"سُورَةُ القَصَصِ","Al-Qasas",88],[29,"سُورَةُ العَنكَبُوتِ","Al-Ankaboot",69],[30,"سُورَةُ الرُّومِ","Ar-Room",60],[31,"سُورَةُ لُقۡمَانَ","Luqman",34],[32,"سُورَةُ السَّجۡدَةِ","As-Sajda",30],[33,"سُورَةُ الأَحۡزَابِ","Al-Ahzaab",73],[34,"سُورَةُ سَبَإٍ","Saba",54],[35,"سُورَةُ فَاطِرٍ","Faatir",45],[36,"سُورَةُ يسٓ","Yaseen",83],[37,"سُورَةُ الصَّافَّاتِ","As-Saaffaat",182],[38,"سُورَةُ صٓ","Saad",88],[39,"سُورَةُ الزُّمَرِ","Az-Zumar",75],[40,"سُورَةُ غَافِرٍ","Ghafir",85],[41,"سُورَةُ فُصِّلَتۡ","Fussilat",54],[42,"سُورَةُ الشُّورَىٰ","Ash-Shura",53],[43,"سُورَةُ الزُّخۡرُفِ","Az-Zukhruf",89],[44,"سُورَةُ الدُّخَانِ","Ad-Dukhaan",59],[45,"سُورَةُ الجَاثِيَةِ","Al-Jaathiya",37],[46,"سُورَةُ الأَحۡقَافِ","Al-Ahqaf",35],[47,"سُورَةُ مُحَمَّدٍ","Muhammad",38],[48,"سُورَةُ الفَتۡحِ","Al-Fath",29],[49,"سُورَةُ الحُجُرَاتِ","Al-Hujuraat",18],[50,"سُورَةُ قٓ","Qaaf",45],[51,"سُورَةُ الذَّارِيَاتِ","Adh-Dhaariyat",60],[52,"سُورَةُ الطُّورِ","At-Tur",49],[53,"سُورَةُ النَّجۡمِ","An-Najm",62],[54,"سُورَةُ القَمَرِ","Al-Qamar",55],[55,"سُورَةُ الرَّحۡمَٰن","Ar-Rahmaan",78],[56,"سُورَةُ الوَاقِعَةِ","Al-Waaqia",96],[57,"سُورَةُ الحَدِيدِ","Al-Hadid",29],[58,"سُورَةُ المُجَادلَةِ","Al-Mujaadila",22],[59,"سُورَةُ الحَشۡرِ","Al-Hashr",24],[60,"سُورَةُ المُمۡتَحنَةِ","Al-Mumtahana",13],[61,"سُورَةُ الصَّفِّ","As-Saff",14],[62,"سُورَةُ الجُمُعَةِ","Al-Jumu'a",11],[63,"سُورَةُ المُنَافِقُونَ","Al-Munaafiqoon",11],[64,"سُورَةُ التَّغَابُنِ","At-Taghaabun",18],[65,"سُورَةُ الطَّلَاقِ","At-Talaaq",12],[66,"سُورَةُ التَّحۡرِيمِ","At-Tahrim",12],[67,"سُورَةُ المُلۡكِ","Al-Mulk",30],[68,"سُورَةُ القَلَمِ","Al-Qalam",52],[69,"سُورَةُ الحَاقَّةِ","Al-Haaqqa",52],[70,"سُورَةُ المَعَارِجِ","Al-Ma'aarij",44],[71,"سُورَةُ نُوحٍ","Nooh",28],[72,"سُورَةُ الجِنِّ","Al-Jinn",28],[73,"سُورَةُ المُزَّمِّلِ","Al-Muzzammil",20],[74,"سُورَةُ المُدَّثِّرِ","Al-Muddaththir",56],[75,"سُورَةُ القِيَامَةِ","Al-Qiyaama",40],[76,"سُورَةُ الإِنسَانِ","Al-Insaan",31],[77,"سُورَةُ المُرۡسَلَاتِ","Al-Mursalaat",50],[78,"سُورَةُ النَّبَإِ","An-Naba",40],[79,"سُورَةُ النَّازِعَاتِ","An-Naazi'aat",46],[80,"سُورَةُ عَبَسَ","Abasa",42],[81,"سُورَةُ التَّكۡوِيرِ","At-Takwir",29],[82,"سُورَةُ الانفِطَارِ","Al-Infitaar",19],[83,"سُورَةُ المُطَفِّفِينَ","Al-Mutaffifin",36],[84,"سُورَةُ الانشِقَاقِ","Al-Inshiqaaq",25],[85,"سُورَةُ البُرُوجِ","Al-Burooj",22],[86,"سُورَةُ الطَّارِقِ","At-Taariq",17],[87,"سُورَةُ الأَعۡلَىٰ","Al-A'laa",19],[88,"سُورَةُ الغَاشِيَةِ","Al-Ghaashiya",26],[89,"سُورَةُ الفَجۡرِ","Al-Fajr",30],[90,"سُورَةُ البَلَدِ","Al-Balad",20],[91,"سُورَةُ الشَّمۡسِ","Ash-Shams",15],[92,"سُورَةُ اللَّيۡلِ","Al-Lail",21],[93,"سُورَةُ الضُّحَىٰ","Ad-Dhuhaa",11],[94,"سُورَةُ الشَّرۡحِ","Ash-Sharh",8],[95,"سُورَةُ التِّينِ","At-Tin",8],[96,"سُورَةُ العَلَقِ","Al-Alaq",19],[97,"سُورَةُ القَدۡرِ","Al-Qadr",5],[98,"سُورَةُ البَيِّنَةِ","Al-Bayyina",8],[99,"سُورَةُ الزَّلۡزَلَةِ","Az-Zalzala",8],[100,"سُورَةُ العَادِيَاتِ","Al-Aadiyaat",11],[101,"سُورَةُ القَارِعَةِ","Al-Qaari'a",11],[102,"سُورَةُ التَّكَاثُرِ","At-Takaathur",8],[103,"سُورَةُ العَصۡرِ","Al-Asr",3],[104,"سُورَةُ الهُمَزَةِ","Al-Humaza",9],[105,"سُورَةُ الفِيلِ","Al-Fil",5],[106,"سُورَةُ قُرَيۡشٍ","Quraish",4],[107,"سُورَةُ المَاعُونِ","Al-Maa'un",7],[108,"سُورَةُ الكَوۡثَرِ","Al-Kawthar",3],[109,"سُورَةُ الكَافِرُونَ","Al-Kaafiroon",6],[110,"سُورَةُ النَّصۡرِ","An-Nasr",3],[111,"سُورَةُ المَسَدِ","Al-Masad",5],[112,"سُورَةُ الإِخۡلَاصِ","Al-Ikhlaas",4],[113,"سُورَةُ الفَلَقِ","Al-Falaq",5],[114,"سُورَةُ النَّاسِ","An-Naas",6]];
+const AVD={g:'girl',skin:'#f5c9a0',face:0,eye:0,ec:'#4a3425',brow:0,mouth:0,hs:0,hc:'#2b1b12',hj:0,jc:'#b9a7ff',jpat:0,out:'dress',oc:'#8ec5ff',pat:0,bag:0,bc:'#ff9fb8',gl:0,wt:0,hat:0,pin:0,deco:0,sc:'#ff9fb8',bg:'garden',nick:''};
+const SK=['#ffe0c7','#f5c9a0','#e0a878','#c68b5a','#9a6240','#6b4226'],HC=['#2b1b12','#5a3825','#9a6a3a','#d6a85c','#c1442e','#7d7d7d'],EC=['#4a3425','#2f6fb3','#3a8a4f','#7a5aa8','#2d3a5a'],CL=['#b9a7ff','#8ec5ff','#8fe3c0','#ffd36b','#ff9fb8','#f2f2f2','#ff9f6b','#6b7cff','#2d3a5a','#4cae7a'];
+const ARMS={idle:[[72,150,62,214],[128,150,138,214]],wave:[[72,150,62,214],[128,150,160,100]],celebrate:[[72,150,46,86],[128,150,154,86]],read:[[72,150,88,198],[128,150,112,198]],think:[[72,150,62,214],[128,150,112,142]],thumb:[[72,150,62,214],[128,150,162,164]],clap:[[72,150,94,178],[128,150,106,178]]};
+const BGS={garden:['#bfe6ff','#e9fbe0','<circle cx="165" cy="40" r="20" fill="#ffd966"/><rect y="240" width="200" height="60" fill="#9bd77f"/><circle cx="30" cy="255" r="6" fill="#ff9fb8"/><circle cx="170" cy="262" r="6" fill="#b9a7ff"/><circle cx="55" cy="272" r="5" fill="#ffd36b"/>'],
+library:['#f6e6c8','#e9d3a8','<rect x="8" y="46" width="184" height="6" fill="#a0722f"/><rect x="8" y="106" width="184" height="6" fill="#a0722f"/><rect x="14" y="20" width="14" height="26" fill="#6b7cff"/><rect x="32" y="26" width="12" height="20" fill="#ff9fb8"/><rect x="150" y="22" width="14" height="24" fill="#4cae7a"/><rect x="168" y="28" width="12" height="18" fill="#ffd36b"/><rect y="250" width="200" height="50" fill="#c79a5b"/>'],
+classroom:['#e4f0ff','#cfe0f5','<rect x="30" y="24" width="140" height="64" rx="6" fill="#3f7d5a"/><rect y="250" width="200" height="50" fill="#d9b98a"/>'],
+mosque:['#cfe8ff','#fff3d6','<rect x="16" y="120" width="12" height="120" fill="#f5efe0"/><path d="M10 120L22 96L34 120Z" fill="#9bb7d4"/><path d="M150 240V170Q170 130 190 170V240Z" fill="#f5efe0"/><path d="M40 240V190Q60 130 80 190V240Z" fill="#f5efe0" opacity=".0"/><rect y="240" width="200" height="60" fill="#c9e7b0"/>'],
+quranroom:['#efe6ff','#dcd0ff','<rect x="30" y="252" width="140" height="40" rx="10" fill="#8ec5ff"/><rect x="70" y="30" width="60" height="44" rx="6" fill="#fff"/><path d="M100 36V68" stroke="#b9a7ff" stroke-width="3"/>'],
+nature:['#bfe6ff','#d3f5e4','<path d="M0 220L50 130L100 220Z" fill="#8fa6b8"/><path d="M60 220L130 110L200 220Z" fill="#a9bccb"/><rect y="220" width="200" height="80" fill="#8fd18f"/><rect x="20" y="190" width="6" height="40" fill="#8b5a2b"/><circle cx="23" cy="184" r="16" fill="#4cae7a"/>'],
+ramadan:['#2d3a7a','#5a4a9a','<circle cx="160" cy="45" r="20" fill="#ffe08a"/><circle cx="168" cy="40" r="18" fill="#3a3f85"/><circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="90" cy="20" r="2" fill="#fff"/><circle cx="60" cy="60" r="2" fill="#fff"/><path d="M30 0V70" stroke="#ffd36b"/><rect x="22" y="70" width="16" height="22" rx="4" fill="#ffb347"/>'],
+eid:['#ffe9b3','#ffd1e0','<circle cx="30" cy="50" r="16" fill="#ff9fb8"/><circle cx="170" cy="40" r="16" fill="#8ec5ff"/><circle cx="150" cy="70" r="14" fill="#ffd36b"/><path d="M30 66V120M170 56V120M150 84V120" stroke="#fff" stroke-width="1.5"/><path d="M0 8L40 8L20 26ZM40 8L80 8L60 26ZM80 8L120 8L100 26Z" fill="#6b7cff" opacity=".5"/>']};
+function shade(h,a){const n=parseInt(h.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(a<0?x*(1+a):x+(255-x)*a)));return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(x=>x.toString(16).padStart(2,'0')).join('')}
+const patDef=(n,id)=>n==1?`<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="10" fill="#fff" opacity=".55"/></pattern>`:n==2?`<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#fff" opacity=".65"/></pattern>`:n==3?`<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M8 2L9.8 6.2L14 6.4L10.7 9L11.8 13.2L8 10.8L4.2 13.2L5.3 9L2 6.4L6.2 6.2Z" fill="#fff" opacity=".7"/></pattern>`:'';
+let AVN=0;
+function AV(c,sz,pose){c=Object.assign({},AVD,c||{});pose=ARMS[pose]?pose:'idle';const u='a'+(AVN++),girl=c.g!=='boy',dk=shade(c.oc,-.22),lt=shade(c.oc,.35),ar=ARMS[pose],gold='#e6b422',sk=c.skin,ink='#2d3a5a',o=c.out,bg=BGS[c.bg]||BGS.garden;
+ let body,ov;
+ if(girl){if(o==='skirt'){body=`<path d="M72 140H128L126 196H74Z" fill="${c.oc}"/><path d="M74 196H126L148 264H52Z" fill="${dk}"/>`;ov='M72 140H128L126 196H74Z'}
+  else if(o==='abaya'){body=`<path d="M66 140H134L160 268H40Z" fill="${c.oc}"/><path d="M100 150V268" stroke="${dk}" stroke-width="2"/>`;ov='M66 140H134L160 268H40Z'}
+  else if(o==='cardigan'){body=`<path d="M70 140H130L150 264H50Z" fill="${lt}"/><path d="M70 140H98L90 264H50Z" fill="${c.oc}"/><path d="M130 140H102L110 264H150Z" fill="${c.oc}"/>`;ov='M70 140H98L90 264H50Z'}
+  else{body=`<path d="M70 140H130L150 264H50Z" fill="${c.oc}"/>${o==='star'?`<path d="M54 252H146" stroke="${gold}" stroke-width="5"/>`:''}`;ov='M70 140H130L150 264H50Z'}}
+ else if(o==='shirt'||o==='cardigan'||o==='jacket'){const j=o==='jacket'?218:208;body=`<rect x="76" y="205" width="24" height="76" fill="${dk}"/><rect x="100" y="205" width="24" height="76" fill="${dk}"/><path d="M72 140H128V208H72Z" fill="${o==='shirt'?c.oc:lt}"/>${o!=='shirt'?`<path d="M72 140H97L95 ${j}H72Z" fill="${c.oc}"/><path d="M128 140H103L105 ${j}H128Z" fill="${c.oc}"/>`:''}`;ov='M72 140H128V208H72Z'}
+ else{body=`<path d="M72 140H128L135 266H65Z" fill="${c.oc}"/>${o==='star'?`<path d="M88 140L100 156L112 140" fill="none" stroke="${gold}" stroke-width="4"/>`:''}`;ov='M72 140H128L135 266H65Z'}
+ const sock=!girl&&(o==='shirt'||o==='cardigan'||o==='jacket')?'':'<rect x="80" y="258" width="10" height="24" fill="#fff"/><rect x="110" y="258" width="10" height="24" fill="#fff"/>';
+ const shoes=`<ellipse cx="84" cy="286" rx="16" ry="8" fill="${c.sc}"/><ellipse cx="116" cy="286" rx="16" ry="8" fill="${c.sc}"/>`;
+ const bagBack=c.bag==1?`<rect x="60" y="148" width="80" height="86" rx="16" fill="${c.bc}"/>`:'';
+ const bagFront=c.bag==1?`<path d="M82 142V204M118 142V204" stroke="${shade(c.bc,-.25)}" stroke-width="5"/>`:c.bag==2?`<path d="M128 140L78 236" stroke="${shade(c.bc,-.25)}" stroke-width="4"/><rect x="62" y="228" width="34" height="26" rx="6" fill="${c.bc}"/>`:'';
+ const arm=(a,k)=>`<g class="${k}"><line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${c.oc}" stroke-width="19" stroke-linecap="round"/><circle cx="${a[2]}" cy="${a[3]}" r="9" fill="${sk}"/>${k==='armR'&&pose==='thumb'?`<ellipse cx="${a[2]}" cy="${a[3]-11}" rx="4" ry="8" fill="${sk}"/>`:''}</g>`;
+ const book=pose==='read'?`<rect x="78" y="190" width="44" height="28" rx="3" fill="#3f9d6b" stroke="${gold}" stroke-width="2"/><path d="M100 192V216" stroke="${gold}" stroke-width="2"/>`:'';
+ const wr=[ar[0][0]+(ar[0][2]-ar[0][0])*.82,ar[0][1]+(ar[0][3]-ar[0][1])*.82],watch=c.wt?`<rect x="${wr[0]-8}" y="${wr[1]-3}" width="16" height="7" rx="3" fill="${ink}"/>`:'';
+ const fr=c.face?37:40,fy=c.face?47:44,ex=[82,118];
+ let head='';
+ if(girl){const shp=['<ellipse cx="100" cy="92" rx="52" ry="58"/><path d="M52 100Q50 150 70 160H130Q150 150 148 100Z"/>','<ellipse cx="100" cy="92" rx="52" ry="58"/><path d="M50 100Q44 180 64 215H136Q156 180 150 100Z"/>','<ellipse cx="100" cy="92" rx="48" ry="52"/><path d="M56 105Q60 140 78 148H122Q140 140 144 105Z"/>','<ellipse cx="100" cy="92" rx="52" ry="58"/><path d="M52 100Q46 170 80 190L150 150Q150 120 148 100Z"/>'][c.hj],fp='M58 92Q58 38 100 38Q142 38 142 92Q140 58 100 56Q60 58 58 92Z';
+  head=`<g fill="${c.jc}">${shp}</g>${c.jpat?`<g fill="url(#h${u})">${shp}</g>`:''}`;var front=`<path d="${fp}" fill="${c.jc}"/>${c.jpat?`<path d="${fp}" fill="url(#h${u})"/>`:''}`}
+ else{var front='';const hh=[`<path d="M60 80Q60 40 100 42Q140 40 140 80Q130 60 100 60Q70 60 60 80Z" fill="${c.hc}"/>`,`<g fill="${c.hc}"><circle cx="70" cy="58" r="14"/><circle cx="90" cy="48" r="15"/><circle cx="112" cy="48" r="15"/><circle cx="130" cy="60" r="14"/></g>`,`<path d="M60 82Q62 40 105 42Q142 44 140 82Q120 56 84 64Q68 68 60 82Z" fill="${c.hc}"/>`,`<path d="M62 76Q64 46 100 46Q136 46 138 76Q126 62 100 62Q74 62 62 76Z" fill="${c.hc}" opacity=".6"/>`][c.hs];
+  front=c.hat==1?`<path d="M62 72Q100 22 138 72Z" fill="${c.oc==='#f2f2f2'?'#fff':'#f2f2f2'}" stroke="${gold}" stroke-width="2"/>`:c.hat==2?`<path d="M60 70Q100 26 140 70Z" fill="${c.bc}"/><ellipse cx="116" cy="72" rx="30" ry="5" fill="${shade(c.bc,-.2)}"/>`:hh}
+ const E=[`<g><circle cx="${ex[0]}" cy="88" r="7" fill="#fff"/><circle cx="${ex[1]}" cy="88" r="7" fill="#fff"/><circle cx="${ex[0]}" cy="89" r="4.5" fill="${c.ec}"/><circle cx="${ex[1]}" cy="89" r="4.5" fill="${c.ec}"/><circle cx="${ex[0]}" cy="89" r="2" fill="#111"/><circle cx="${ex[1]}" cy="89" r="2" fill="#111"/></g>`,`<path d="M75 91Q82 82 89 91M111 91Q118 82 125 91" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,`<g><circle cx="82" cy="88" r="8" fill="${c.ec}"/><circle cx="118" cy="88" r="8" fill="${c.ec}"/><circle cx="82" cy="88" r="4" fill="#111"/><circle cx="118" cy="88" r="4" fill="#111"/><circle cx="85" cy="85" r="2.5" fill="#fff"/><circle cx="121" cy="85" r="2.5" fill="#fff"/></g>`][c.eye];
+ const B=['M74 74Q82 70 90 74M110 74Q118 70 126 74','M74 73H90M110 73H126','M74 76Q82 68 90 72M110 72Q118 68 126 76'][c.brow];
+ const M=['M88 108Q100 118 112 108','M86 106Q100 126 114 106Z','M92 111Q100 114 108 111','M92 106Q100 128 108 106Z'][c.mouth];
+ const glass=c.gl==1?`<g fill="none" stroke="${ink}" stroke-width="2.5"><circle cx="82" cy="88" r="12"/><circle cx="118" cy="88" r="12"/><path d="M94 88H106"/></g>`:c.gl==2?`<g fill="none" stroke="${ink}" stroke-width="2.5"><rect x="70" y="77" width="24" height="20" rx="4"/><rect x="106" y="77" width="24" height="20" rx="4"/><path d="M94 86H106"/></g>`:'';
+ const pin=girl&&c.pin?`<circle cx="124" cy="124" r="5" fill="${gold}"/><circle cx="124" cy="124" r="2" fill="#fff"/>`:'',deco=c.deco?`<path d="M88 168L91 176L99 176L93 181L95 189L88 184L81 189L83 181L77 176L85 176Z" fill="${gold}"/>`:'';
+ return `<svg class="avs pose-${pose}" width="${sz}" height="${Math.round(sz*1.5)}" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar"><defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient>${patDef(c.pat,'o'+u)}${patDef(c.jpat,'h'+u)}</defs>
+ <rect width="200" height="300" rx="18" fill="url(#g${u})"/>${bg[2]}<g class="abody">${bagBack}${sock}${body}${c.pat?`<path d="${ov}" fill="url(#o${u})"/>`:''}${shoes}${deco}${bagFront}
+ ${arm(ar[0],'armL')}${arm(ar[1],'armR')}${book}${watch}<rect x="90" y="124" width="20" height="20" rx="6" fill="${sk}"/>${head}<ellipse cx="100" cy="90" rx="${fr}" ry="${fy}" fill="${sk}"/>${front}
+ <circle cx="74" cy="104" r="6" fill="#ff8aa5" opacity=".35"/><circle cx="126" cy="104" r="6" fill="#ff8aa5" opacity=".35"/>${E}<path d="${B}" fill="none" stroke="${girl?c.ec:c.hc}" stroke-width="3" stroke-linecap="round"/><path d="M98 98Q100 102 102 98" fill="none" stroke="${shade(sk,-.25)}" stroke-width="2"/><path d="${M}" fill="${c.mouth==1||c.mouth==3?'#c0394b':'none'}" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${glass}${pin}</g></svg>`}
+const I18={
+ en:{brand:"Tajweedia Academy",gate:"Type your name",go:"Show my progress",err:"We could not find that name. Ask your teacher.",
+  hi:"Assalamu Alaikum",surahs:"Surahs done",verses:"Verses memorized",stars:"Stars",points:"Points",
+  quran:"My Quran",completed:"Completed",memorized:"Memorized",learning:"Learning",revision:"Needs revision",
+  garden:"My Garden",gardenEmpty:"Your garden grows as you learn. Keep going!",
+  msgs:"Message from my teacher",nomsgs:"No messages yet.",
+  badges:"My badges",readonly:"This page is for looking only. Your teacher updates your progress.",
+  updated:"Updated",notyou:"Not you? Change name"},
+ ar:{brand:"أكاديمية تجويدية",gate:"اكتب اسمك",go:"اعرض تقدمي",err:"مش لاقيين الاسم ده. اسأل معلمتك.",
+  hi:"السلام عليكم",surahs:"سور مكتملة",verses:"آيات محفوظة",stars:"نجوم",points:"نقاط",
+  quran:"قرآني",completed:"مكتملة",memorized:"محفوظة",learning:"قيد الحفظ",revision:"تحتاج مراجعة",
+  garden:"حديقتي",gardenEmpty:"حديقتك بتكبر مع التعلم. كمّل!",
+  msgs:"رسالة من معلمتي",nomsgs:"مفيش رسائل لسه.",
+  badges:"أوسمتي",readonly:"الصفحة دي للعرض بس. معلمتك هي اللي بتحدّث تقدمك.",
+  updated:"آخر تحديث",notyou:"مش انت؟ غيّر الاسم"}
+};
+let LANG=localStorage.getItem('sv_lang')||'en', DATA=null, ME=localStorage.getItem('sv_who')||'';
+const T=k=>I18[LANG][k];
+const b64d=s=>{s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const norm=s=>String(s||'').toLowerCase().replace(/\u0671/g,'ا').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/\s+/g,' ').trim();
+function toggleLang(){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('sv_lang',LANG)}catch(e){}render();}
+function find(name){const n=norm(name);return (DATA.students||[]).find(s=>norm(s.name)===n||(s.aliases||[]).some(a=>norm(a)===n));}
+function surahName(n){const s=SURAHS.find(x=>x[0]===n);if(!s)return '#'+n;return LANG==='ar'?s[1].replace(/^سُورَةُ\s*/,'').replace(/\u0671/g,'ا').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,''):s[2];}
+function gate(){
+ document.getElementById('foot').textContent='';
+ document.getElementById('app').innerHTML=`
+ <div id="gate" class="card">
+   <img src="../../logo.png" alt="">
+   <h1>${T('hi')} 👋</h1>
+   <p class="muted">${T('gate')}</p>
+   <input id="nm" list="names" autocomplete="off" placeholder="${T('gate')}">
+   <datalist id="names">${(DATA.students||[]).map(s=>`<option value="${s.name}">`).join('')}</datalist>
+   <div id="err"></div>
+   <button class="pri" onclick="submitName()">${T('go')}</button>
+ </div>`;
+ const i=document.getElementById('nm'); i.focus();
+ i.addEventListener('keydown',e=>{if(e.key==='Enter')submitName();});
+}
+function submitName(){
+ const s=find(document.getElementById('nm').value);
+ if(!s){document.getElementById('err').textContent=T('err');return;}
+ ME=s.name; localStorage.setItem('sv_who',ME); render();
+}
+const BPRE={Mastered:'أتقن',World:'عالم',Streak:'سلسلة',Stars:'نجوم',Level:'مستوى'};
+const BVAL={'Quran World':'عالم القرآن','Quran':'القرآن','Stars':'النجوم'};
+function badgeLabel(b){
+ b=String(b);
+ if(LANG!=='ar')return b;
+ const i=b.indexOf(': ');
+ if(i<0)return BPRE[b]||b;
+ const pre=b.slice(0,i), rest=b.slice(i+2);
+ const s=SURAHS.find(x=>String(x[2]).toLowerCase()===rest.toLowerCase());
+ const val=s?surahName(s[0]):(BVAL[rest]||rest);
+ return (BPRE[pre]||pre)+': '+val;
+}
+function chips(list,cls){return list.length?list.map(n=>`<span class="chip ${cls}">${surahName(n)}</span>`).join(''):'<span class="muted">—</span>';}
+function view(p){
+ const garden=[];
+ for(let i=0;i<Math.min(22,Math.floor(p.done/5));i++)garden.push('🌳');
+ for(let i=0;i<Math.min(8,Math.floor(p.done/3));i++)garden.push('🌹');
+ for(let i=0;i<Math.min(5,Math.floor((p.memorized||[]).length/2));i++)garden.push('🪷');
+ if(p.done>=5)garden.push('⛲');
+ if(p.done>=10)garden.push('🪑');
+ const msgs=(p.messages||[]).map(m=>`<div class="msg"><b>${m.title||''}</b><span>${m.body||''}</span><div class="muted">${m.date||''}</div></div>`).join('');
+ document.getElementById('app').innerHTML=`
+ <div class="hero">
+   <div class="av">${AV(p.av||{},96,'idle')}</div>
+   <h1>${T('hi')}, <bdi>${p.name}</bdi>!</h1>
+   <div class="stats">
+     <div class="stat">📖 ${p.done}/114 ${T('surahs')}</div>
+     <div class="stat">🧠 ${p.verses} ${T('verses')}</div>
+     <div class="stat">⭐ ${p.stars||0} · 🏅 ${p.points||0}</div>
+   </div>
+ </div>
+ <div class="card"><h2>📖 ${T('quran')}</h2>
+   <div class="muted" style="margin-bottom:6px">${T('completed')} (${(p.completed||[]).length})</div>
+   <div class="chips">${chips(p.completed||[],'done')}</div>
+   ${(p.memorized||[]).length?`<div class="muted" style="margin:12px 0 6px">${T('memorized')} (${p.memorized.length})</div><div class="chips">${chips(p.memorized,'')}</div>`:''}
+   ${(p.learning||[]).length?`<div class="muted" style="margin:12px 0 6px">${T('learning')} (${p.learning.length})</div><div class="chips">${chips(p.learning,'learn')}</div>`:''}
+   ${(p.revision||[]).length?`<div class="muted" style="margin:12px 0 6px">${T('revision')} (${p.revision.length})</div><div class="chips">${chips(p.revision,'rev')}</div>`:''}
+ </div>
+ <div class="card"><h2>🌻 ${T('garden')}</h2>
+   <div class="garden">${garden.length?garden.join(' '):'<span class="muted">'+T('gardenEmpty')+'</span>'}</div>
+ </div>
+ ${(p.badges&&p.badges.length)?`<div class="card"><h2>🏅 ${T('badges')}</h2><div class="chips">${p.badges.map(b=>`<span class="chip">${badgeLabel(b)}</span>`).join('')}</div></div>`:''}
+ <div class="card"><h2>💌 ${T('msgs')}</h2>${msgs||'<span class="muted">'+T('nomsgs')+'</span>'}</div>
+ <p class="muted" style="text-align:center;margin-top:18px">${T('readonly')}</p>`;
+ document.getElementById('foot').textContent=`${T('brand')} · ${T('updated')}: ${DATA.generated||''}`;
+}
+function changeName(){localStorage.removeItem('sv_who');ME='';render();}
+function render(){
+ document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+ document.getElementById('lb').textContent=LANG==='en'?'العربية':'English';
+ if(!DATA)return;
+ const s=find(ME)||((DATA.students||[])[0]);
+ if(!s){gate();return;}
+ view(s);
+}
+function r_generated(rec){return (rec&&rec.g)||''}
+function emptyState(kind){
+ document.getElementById('lb').textContent=LANG==='en'?'العربية':'English';
+ var msg = kind==='bad'
+  ? (LANG==='ar'?'اللينك مش كامل. اطلبي من معلمتك اللينك كامل زي ما هو.':'This link is not complete. Ask your teacher to send it again exactly as it is.')
+  : (LANG==='ar'?'الصفحة دي محتاجة اللينك الشخصي اللي معلمتك بعتتهولك. من غير اللينك مفيش أي بيانات هنا.':'This page needs the personal link your teacher sent you. Without it there is nothing to show here.');
+ document.getElementById('app').innerHTML='<div class="card" style="text-align:center;margin-top:34px">'+
+  '<img src="../../../logo.png" alt="" style="height:64px">'+
+  '<h2 style="margin-top:10px">'+(kind==='bad'?'🔒':(LANG==='ar'?'لينك الطالب':'Student link'))+'</h2>'+
+  '<p class="muted">'+msg+'</p></div>';
+ document.getElementById('foot').textContent='';
+}
+async function readPayload(){
+ const h=location.hash||'';
+ const md=h.match(/[#&]d=([A-Za-z0-9_-]+)/), mj=h.match(/[#&]j=([A-Za-z0-9_-]+)/);
+ if(md){
+  const raw=b64d(md[1]);
+  if(typeof DecompressionStream==='undefined')throw new Error('no-decompressor');
+  const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+ }
+ if(mj)return JSON.parse(new TextDecoder().decode(b64d(mj[1])));
+ return null;
+}
+function recToStudent(r){
+ const en=n=>{const x=SURAHS.find(y=>y[0]===n);return x?x[2]:'Surah '+n};
+ return {
+  name:r.n||'', aliases:[], av:r.a||{}, avatar:'🧒',
+  done:(r.c||[]).length, verses:r.v||0, stars:r.s||0, points:r.p||0,
+  completed:r.c||[], memorized:r.m||[], learning:r.l||[], revision:r.r||[],
+  badges:[].concat((r.bm||[]).map(n=>'Mastered: '+en(n)), (r.bw||[])),
+  messages:(r.ms||[]).map(x=>({title:x.t||'',body:x.b||'',date:x.d||''}))
+ };
+}
+async function boot(){
+ var rec=null, hadHash=(location.hash||'').indexOf('=')>0;
+ try{ rec=await readPayload(); }catch(e){ rec=null; }
+ if(!rec){ emptyState(hadHash?'bad':''); return; }
+ var st=recToStudent(rec);
+ if(!st.name){ emptyState('bad'); return; }
+ DATA={generated:r_generated(rec),count:1,students:[st]};
+ ME=st.name;
+ render();
+}
+window.addEventListener('hashchange', function(){ boot(); });
+boot();
+</script>
+</body>
+</html>
