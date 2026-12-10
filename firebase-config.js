@@ -4,7 +4,7 @@
 // No analytics: this project deliberately loads nothing from Google Analytics,
 // and measurementId is left out on purpose.
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAi5cv703cg0KeEzgUAH96LMsoQxc6L3JU",
+  apiKey: "AIzaSyAi5cv7O3cg0KeEzgUAH96LMsoQxc6L3JU",
   authDomain: "tajweedia6.firebaseapp.com",
   projectId: "tajweedia6",
   storageBucket: "tajweedia6.firebasestorage.app",
