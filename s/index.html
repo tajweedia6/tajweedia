@@ -341,7 +341,7 @@ function showForm(err){
      <p class="muted">${t('sub')}</p>
      <input id="nm" autocomplete="name" placeholder="${t('name')}" autofocus>
      <input id="sec" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"
-            placeholder="${t('secret')}" style="letter-spacing:.22em;margin-top:8px;text-transform:uppercase">
+            placeholder="${t('secret')}" style="letter-spacing:${lang()==='ar'?'normal':'.22em'};margin-top:8px;text-transform:uppercase">
      <div id="err">${err ? t(err) : ''}</div>
      <button class="pri" id="go">${t('go')}</button>
    </div>`;
